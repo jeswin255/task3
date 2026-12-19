@@ -1,0 +1,12 @@
+<article class="task-card">
+  <a class="task-card-title" href="{% url 'task_detail' project.id task.id %}">{{ task.title }}</a>
+  {% if task.description %}<p class="task-card-description">{{ task.description|truncatechars:105 }}</p>{% endif %}
+  <div class="task-card-meta">
+    <span class="priority-pill priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+    {% if task.due_date %}<span class="due-date {% if task.is_overdue %}is-overdue{% elif task.is_soon %}is-soon{% endif %}">{% if task.is_overdue %}Overdue · {% endif %}{{ task.due_date|date:"M j" }}</span>{% endif %}
+  </div>
+  <div class="task-card-foot">
+    <span class="task-comments">{% if task.comments.count %}◌ {{ task.comments.count }} comment{{ task.comments.count|pluralize }}{% else %}{{ task.get_status_display }}{% endif %}</span>
+    {% if task.assignee %}<span class="mini-avatar" title="{{ task.assignee.profile.display_name|default:task.assignee.username }}">{{ task.assignee.profile.display_name|default:task.assignee.username|slice:":1"|upper }}</span>{% else %}<span class="unassigned">Unassigned</span>{% endif %}
+  </div>
+</article>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} — FORMA{% endblock %}
+{% block breadcrumb %}<a href="{% url 'project_board' project.id %}">{{ project.name }}</a><span class="crumb-slash">/</span>{{ task.title }}{% endblock %}
+{% block content %}
+<div class="detail-layout">
+  <div class="detail-main">
+    <a class="back-link" href="{% url 'project_board' project.id %}">← Back to {{ project.name }}</a>
+    <article class="detail-card">
+      <div class="detail-topline"><span class="priority-pill priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span><span class="detail-status status-text-{{ task.status }}">{{ task.get_status_display }}</span></div>
+      <h1>{{ task.title }}</h1>
+      <div class="detail-description">{% if task.description %}{{ task.description|linebreaksbr }}{% else %}<span class="muted-copy">No description yet.</span>{% endif %}</div>
+      <div class="detail-properties">
+        <div class="property"><span>ASSIGNEE</span><strong>{% if task.assignee %}{{ task.assignee.profile.display_name|default:task.assignee.username }}{% else %}Unassigned{% endif %}</strong></div>
+        <div class="property"><span>DUE DATE</span><strong class="{% if task.is_overdue %}is-overdue{% elif task.is_soon %}is-soon{% endif %}">{% if task.due_date %}{{ task.due_date|date:"F j, Y" }}{% else %}No due date{% endif %}</strong></div>
+        <div class="property"><span>CREATED BY</span><strong>{{ task.creator.profile.display_name|default:task.creator.username|default:"Former member" }}</strong></div>
+        <div class="property"><span>LAST UPDATED</span><strong>{{ task.updated_at|date:"M j, Y" }}</strong></div>
+      </div>
+      <div class="detail-actions">
+        <form class="status-form" method="post" action="{% url 'task_status_update' project.id task.id %}">
+          {% csrf_token %}
+          <label for="task-status">Status</label>
+          <select id="task-status" class="field-input" name="status">
+            {% for value,label in task.STATUS_CHOICES %}<option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="button button-secondary">Update status</button>
+        </form>
+        {% if can_manage_task %}
+          <a class="button button-secondary" href="{% url 'task_edit' project.id task.id %}">Edit task</a>
+          <form method="post" action="{% url 'task_delete' project.id task.id %}" data-confirm="Delete this task and its comments? This cannot be undone.">{% csrf_token %}<button type="submit" class="button button-danger-quiet">Delete</button></form>
+        {% endif %}
+      </div>
+    </article>
+    <section class="conversation">
+      <div class="conversation-heading"><div><p class="eyebrow">KEEP THE THREAD</p><h2>Conversation <span class="count-label">{{ task.comments.count }}</span></h2></div></div>
+      <div class="comment-list">
+        {% for comment in task.comments.all %}
+          <article class="comment">
+            <span class="comment-avatar">{% if comment.author.profile.avatar_url %}<img src="{{ comment.author.profile.avatar_url }}" alt="">{% else %}{{ comment.author.profile.display_name|default:comment.author.username|slice:":1"|upper }}{% endif %}</span>
+            <div class="comment-content"><div class="comment-byline"><strong>{{ comment.author.profile.display_name|default:comment.author.username }}</strong><time>{{ comment.created_at|date:"M j · g:i A" }}{% if comment.created_at != comment.updated_at %} · edited{% endif %}</time>{% if comment.author_id == user.id %}<a href="{% url 'comment_edit' project.id task.id comment.id %}" class="comment-edit">Edit</a><form method="post" action="{% url 'comment_delete' project.id task.id comment.id %}" data-confirm="Delete this comment?">{% csrf_token %}<button class="comment-edit" type="submit">Delete</button></form>{% endif %}</div><p>{{ comment.body|linebreaksbr }}</p></div>
+          </article>
+        {% empty %}<p class="conversation-empty">No conversation yet. Add a note to bring everyone in.</p>{% endfor %}
+      </div>
+      <form class="comment-form" method="post" action="{% url 'comment_create' project.id task.id %}">{% csrf_token %}
+        {% include "workspace/partials/field.html" with field=comment_form.body %}
+        <div class="comment-submit"><span>Posting as {{ user.profile.display_name|default:user.username }}</span><button class="button button-primary" type="submit">Post comment <span>→</span></button></div>
+      </form>
+    </section>
+  </div>
+  <aside class="detail-aside"><div class="aside-card"><p class="eyebrow">IN CONTEXT</p><a class="context-project" href="{% url 'project_board' project.id %}"><span class="project-dot" style="--project-color:{{ project.color }}"></span>{{ project.name }} <span>↗</span></a><div class="aside-rule"></div><p class="aside-small">Created {{ task.created_at|date:"M j, Y" }}</p><p class="aside-small">A shared task for your project team.</p></div></aside>
+</div>
+{% endblock %}

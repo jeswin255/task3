@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — FORMA{% endblock %}
+{% block breadcrumb %}<a href="{% url 'dashboard' %}">Projects</a><span class="crumb-slash">/</span>{{ project.name }}{% endblock %}
+{% block content %}
+<section class="project-heading">
+  <div class="project-title-wrap"><span class="project-card-icon" style="--project-color:{{ project.color }}">{{ project.name|slice:":1"|upper }}</span><div><p class="eyebrow">{{ project.memberships.count }} TEAM MEMBER{{ project.memberships.count|pluralize|upper }}</p><h1>{{ project.name }}</h1><p class="page-intro">{{ project.description|default:"Make progress together." }}</p></div></div>
+  <div class="project-actions"><a class="button button-secondary" href="{% url 'project_team' project.id %}">Team <span class="button-count">{{ project.memberships.count }}</span></a><a class="button button-primary" href="{% url 'task_create' project.id %}"><span>＋</span> Add task</a></div>
+</section>
+<form class="filter-bar" method="get" action="{% url 'project_board' project.id %}">
+  <label class="search-control"><span>⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Find a task…" aria-label="Search tasks"></label>
+  <select name="assignee" aria-label="Filter by assignee"><option value="">All people</option>{% for membership in members %}<option value="{{ membership.user.id }}" {% if filters.assignee == membership.user.id|stringformat:"s" %}selected{% endif %}>{{ membership.user.profile.display_name|default:membership.user.username }}</option>{% endfor %}</select>
+  <select name="priority" aria-label="Filter by priority"><option value="">All priorities</option>{% for value,label in task_form.fields.priority.choices %}<option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="status" aria-label="Filter by status"><option value="">All statuses</option>{% for value,label in task_form.fields.status.choices %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button class="filter-submit" type="submit">Filter</button>
+  {% if search or filters.assignee or filters.priority or filters.status %}<a class="clear-filters" href="{% url 'project_board' project.id %}">Clear</a>{% endif %}
+</form>
+{% if not has_project_tasks %}
+  <div class="board-empty">
+    <span class="empty-mark">＋</span>
+    <div><strong>Start with a task.</strong><p>Give the team a clear first step and a place to build momentum.</p></div>
+    <a class="button button-primary" href="{% url 'task_create' project.id %}">Create your first task <span>→</span></a>
+  </div>
+{% elif filter_active and not has_matching_tasks %}
+  <div class="board-empty board-filter-empty">
+    <div><strong>No tasks match these filters.</strong><p>Try a different search or reset the current filters.</p></div>
+    <a class="button button-secondary" href="{% url 'project_board' project.id %}">Clear filters</a>
+  </div>
+{% endif %}
+<div class="board-scroll" aria-label="Project task board">
+  <div class="board-columns">
+    {% for status,label,column_tasks in columns %}
+      <section class="board-column">
+        <header class="column-header"><span class="column-status status-{{ status }}"></span><h2>{{ label }}</h2><span class="column-count">{{ column_tasks|length }}</span><a href="{% url 'task_create' project.id %}?status={{ status }}" class="column-add" aria-label="Add task to {{ label }}">+</a></header>
+        <div class="column-cards">
+          {% for task in column_tasks %}{% include "workspace/partials/task_card.html" with task=task project=project %}{% empty %}<div class="column-empty">No tasks in this view.</div>{% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+<div class="board-footnote"><span>Tasks stay in sync for everyone on this project.</span><a href="{% url 'project_team' project.id %}">Manage team ↗</a></div>
+{% endblock %}

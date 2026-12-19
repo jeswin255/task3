@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Team — {{ project.name }} — FORMA{% endblock %}
+{% block breadcrumb %}<a href="{% url 'project_board' project.id %}">{{ project.name }}</a><span class="crumb-slash">/</span>Team{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <a class="back-link" href="{% url 'project_board' project.id %}">← Back to {{ project.name }}</a>
+  <section class="page-heading compact-heading"><p class="eyebrow">BETTER, TOGETHER</p><h1>Your project team</h1><p class="page-intro">The people making this work happen.</p></section>
+  <section class="team-panel">
+    <div class="team-panel-heading"><h2>Members <span class="count-label">{{ memberships|length }}</span></h2></div>
+    <div class="team-list">{% for membership in memberships %}<div class="team-member">
+      {% if membership.user.profile.avatar_url %}<img class="avatar" src="{{ membership.user.profile.avatar_url }}" alt="">{% else %}<span class="avatar avatar-initial">{{ membership.user.profile.display_name|default:membership.user.username|slice:":1"|upper }}</span>{% endif %}
+      <div class="team-member-name"><strong>{{ membership.user.profile.display_name|default:membership.user.username }}</strong><small>{{ membership.user.email|default:membership.user.username }}</small></div>
+      <span class="role-badge {% if membership.role == 'owner' %}role-owner{% endif %}">{{ membership.get_role_display }}</span>
+      {% if is_owner and membership.role != 'owner' %}<form method="post" action="{% url 'member_remove' project.id membership.user_id %}" data-confirm="Remove {{ membership.user.profile.display_name|default:membership.user.username }} from this project?">{% csrf_token %}<button class="remove-member" type="submit" aria-label="Remove member">×</button></form>{% endif %}
+    </div>{% endfor %}</div>
+  </section>
+  {% if is_owner %}
+  <section class="invite-panel">
+    <p class="eyebrow">GROW YOUR TEAM</p><h2>Invite someone in</h2><p class="page-intro">Add an existing FORMA account by username or email.</p>
+    <form method="post" class="invite-form">{% csrf_token %}
+      {% include "workspace/partials/field.html" with field=form.identifier %}
+      <button class="button button-primary" type="submit">Add to project <span>→</span></button>
+    </form>
+  </section>
+  {% else %}<p class="owner-note">Only the project owner can invite or remove members.</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} — {{ project.name }} — FORMA{% endblock %}
+{% block breadcrumb %}<a href="{% url 'project_board' project.id %}">{{ project.name }}</a><span class="crumb-slash">/</span>{{ heading }}{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <a class="back-link" href="{% if task %}{% url 'task_detail' project.id task.id %}{% else %}{% url 'project_board' project.id %}{% endif %}">← Back to {% if task %}task{% else %}board{% endif %}</a>
+  <section class="form-panel">
+    <p class="eyebrow">{{ project.name|upper }}</p><h1>{{ heading }}</h1><p class="page-intro">A clear next step makes good work easier.</p>
+    <form method="post" class="stack-form">{% csrf_token %}
+      {% for field in form %}{% include "workspace/partials/field.html" with field=field %}{% endfor %}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-actions"><a class="button button-quiet" href="{% if task %}{% url 'task_detail' project.id task.id %}{% else %}{% url 'project_board' project.id %}{% endif %}">Cancel</a><button class="button button-primary" type="submit">{{ submit_label }} <span>→</span></button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

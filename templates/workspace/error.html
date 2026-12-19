@@ -1,0 +1,21 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ code }} — FORMA</title>
+  <link rel="stylesheet" href="{% static 'workspace/app.css' %}">
+</head>
+<body>
+  <main class="error-shell">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}"><span class="brand-mark">f.</span><span>FORMA</span></a>
+    <section class="error-card">
+      <p class="eyebrow">A SMALL DETOUR · {{ code }}</p>
+      <h1>{% if code == 403 %}Not this time.{% else %}Page not found.{% endif %}</h1>
+      <p>{{ message }}</p>
+      <a class="button button-primary" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">{% if user.is_authenticated %}Back to overview{% else %}Go to sign in{% endif %} <span>→</span></a>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Inbox — FORMA{% endblock %}
+{% block breadcrumb %}Inbox{% endblock %}
+{% block content %}
+<section class="page-heading heading-row">
+  <div><p class="eyebrow">A LITTLE NUDGE</p><h1>Your inbox.</h1><p class="page-intro">The updates worth knowing about, all in one place.</p></div>
+  {% if unread_notification_count %}<form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<button class="button button-secondary" type="submit">Mark all as read</button></form>{% endif %}
+</section>
+<section class="notification-panel">
+  {% for item in notifications %}
+    <form method="post" action="{% url 'notification_open' item.id %}" class="notification-form">
+      {% csrf_token %}
+      <button class="notification-row {% if not item.is_read %}notification-unread{% endif %}" type="submit">
+      <span class="notification-icon notification-{{ item.kind }}">{% if item.kind == 'assignment' %}↗{% elif item.kind == 'comment' %}“{% else %}✳{% endif %}</span>
+      <span class="notification-copy"><strong>{{ item.actor.profile.display_name|default:item.actor.username|default:"A teammate" }}</strong> {{ item.message }} <small>{{ item.project.name }}{% if item.task %} · {{ item.task.title }}{% endif %}</small></span>
+      <time>{{ item.created_at|timesince }} ago</time>{% if not item.is_read %}<span class="notification-unread-dot" aria-label="Unread"></span>{% endif %}
+      </button>
+    </form>
+  {% empty %}
+    <div class="empty-card notification-empty"><span class="empty-mark">◎</span><h3>Nothing in your inbox.</h3><p>Assignments and conversations will find their way here.</p><a class="text-link" href="{% url 'dashboard' %}">Back to overview ↗</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

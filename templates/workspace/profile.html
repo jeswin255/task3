@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Profile settings — FORMA{% endblock %}
+{% block breadcrumb %}Profile settings{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <section class="page-heading compact-heading"><p class="eyebrow">YOUR ACCOUNT</p><h1>Make it yours.</h1><p class="page-intro">Your profile helps teammates know who's who.</p></section>
+  <section class="form-panel">
+    <div class="profile-summary">{% if user.profile.avatar_url %}<img class="profile-avatar" src="{{ user.profile.avatar_url }}" alt="Profile avatar">{% else %}<span class="profile-avatar avatar-initial">{{ user.profile.display_name|default:user.username|slice:":1"|upper }}</span>{% endif %}<div><strong>{{ user.username }}</strong><small>{{ user.email }}</small></div></div>
+    <form method="post" class="stack-form">{% csrf_token %}{% for field in form %}{% include "workspace/partials/field.html" with field=field %}{% endfor %}<div class="form-actions"><button class="button button-primary" type="submit">Save profile <span>→</span></button></div></form>
+  </section>
+</div>
+{% endblock %}

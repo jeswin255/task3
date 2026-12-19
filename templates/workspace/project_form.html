@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New project — FORMA{% endblock %}
+{% block breadcrumb %}New project{% endblock %}
+{% block content %}
+<div class="narrow-page">
+  <a class="back-link" href="{% url 'dashboard' %}">← Back to overview</a>
+  <section class="form-panel">
+    <p class="eyebrow">A FRESH START</p><h1>{{ heading }}</h1><p class="page-intro">Give your team a shared place to make progress.</p>
+    <form method="post" class="stack-form">{% csrf_token %}
+      {% for field in form %}{% include "workspace/partials/field.html" with field=field %}{% endfor %}
+      {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-actions"><a class="button button-quiet" href="{% url 'dashboard' %}">Cancel</a><button class="button button-primary" type="submit">Create project <span>→</span></button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
